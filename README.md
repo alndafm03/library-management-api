@@ -1,4 +1,48 @@
-# 📚 نظام إدارة مكتبة متكامل (Library Management System API)
+# Library Management API
+
+A Laravel 12 REST API for managing physical and digital library operations, including purchases, borrowing, seat reservations, author publishing workflows and payments.
+
+## Overview
+
+The system supports readers, authors, content reviewers, library employees and administrators. Its documented backend design includes role-based authorization, inventory locking, scheduled expiration of pending payments and digital loans, fines, author commissions and Stripe webhook handling.
+
+## Technology stack
+
+PHP, Laravel 12, Sanctum, MySQL, Stripe and Railway.
+
+## Getting started
+
+Install PHP 8.2+, Composer and MySQL. Use Stripe test credentials for local development.
+
+```bash
+git clone https://github.com/alndafm03/PRO-1.git
+cd PRO-1
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure the database and Stripe variables using [.env.example](.env.example). On a fresh local database:
+
+```bash
+php artisan migrate --seed
+php artisan serve
+```
+
+Inspect the actual API routes using `php artisan route:list --path=api`. Run the scheduler separately with `php artisan schedule:work`.
+
+## Architecture and validation
+
+- Controllers, request validation, API resources and middleware: `app/Http/`.
+- Domain models and authorization policies: `app/Models/` and `app/Policies/`.
+- Payment and cart workflows: `app/Services/`.
+- Database schema: `database/migrations/`.
+
+Run `php artisan test` locally. Test coverage and deployment availability have not been independently verified in this documentation revision.
+
+**Deployment URL recorded by the project:** [Railway](https://pro-1-production.up.railway.app).
+
+## Detailed documentation (Arabic)
 
 واجهة برمجية (API) متكاملة لمنصة مكتبة رقمية وورقية، مبنية باستخدام **Laravel 12**. يدعم النظام بيع الكتب وإعارتها (ورقيًا ورقميًا)، سير عمل نشر المؤلفين، حجز المقاعد، الغرامات، الدفع عبر Stripe، وطبقة إدارية متعددة الأدوار — كل ذلك عبر واجهة API نظيفة ومُنظّمة.
 رابط النشر الفعلي: **Railway** — `https://pro-1-production.up.railway.app`
@@ -76,8 +120,8 @@ User ──< Order ──< OrderItem >── Book ──< BorrowOption
 
 ```bash
 # 1. استنساخ المستودع
-git clone https://github.com/<اسم-المستخدم>/<اسم-الريبو>.git
-cd <اسم-الريبو>
+git clone https://github.com/alndafm03/PRO-1.git
+cd PRO-1
 
 # 2. تثبيت الحزم
 composer install
