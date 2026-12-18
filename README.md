@@ -15,8 +15,8 @@ PHP, Laravel 12, Sanctum, MySQL, Stripe and Railway.
 Install PHP 8.2+, Composer and MySQL. Use Stripe test credentials for local development.
 
 ```bash
-git clone https://github.com/alndafm03/PRO-1.git
-cd PRO-1
+git clone https://github.com/alndafm03/library-management-api.git
+cd library-management-api
 composer install
 cp .env.example .env
 php artisan key:generate
@@ -120,8 +120,8 @@ User ──< Order ──< OrderItem >── Book ──< BorrowOption
 
 ```bash
 # 1. استنساخ المستودع
-git clone https://github.com/alndafm03/PRO-1.git
-cd PRO-1
+git clone https://github.com/alndafm03/library-management-api.git
+cd library-management-api
 
 # 2. تثبيت الحزم
 composer install
