@@ -1,0 +1,32 @@
+name: Account API tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, test/account-api-contracts]
+
+permissions:
+  contents: read
+
+jobs:
+  guest-access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, curl, xml
+          coverage: none
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: php artisan key:generate
+      - run: vendor/bin/phpunit tests/Feature/GuestAccountAccessTest.php
