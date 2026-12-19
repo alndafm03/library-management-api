@@ -31,6 +31,44 @@ php artisan serve
 
 Inspect the actual API routes using `php artisan route:list --path=api`. Run the scheduler separately with `php artisan schedule:work`.
 
+## Try the account API
+
+[![Account API tests](https://github.com/alndafm03/library-management-api/actions/workflows/account-api.yml/badge.svg?branch=main)](https://github.com/alndafm03/library-management-api/actions/workflows/account-api.yml)
+
+With the local server running, compare a public health check with a private account request:
+
+```bash
+base=http://127.0.0.1:8000
+curl -i "$base/up"
+curl -i -H 'Accept: application/json' "$base/api/profile"
+```
+
+```mermaid
+flowchart LR
+    Client -->|GET /up| Health[200 OK]
+    Client -->|GET /api/profile| Sanctum
+    Sanctum -->|Guest| Error[401 JSON message]
+    Sanctum -->|Valid token| Profile[Profile data with roles]
+```
+
+| GET path | Access | Result |
+| --- | --- | --- |
+| `/up` | Public | Application health |
+| `/api/profile` | Authenticated user | Current user under `data` |
+| `/api/favorites` | Authenticated user | Saved books |
+| `/api/cart` | Authenticated user | Current cart |
+| `/api/orders` | Authenticated user | Order history |
+| `/api/purchases` | Authenticated user | Purchases |
+| `/api/borrowings` | Authenticated user | Borrowing history |
+
+For a signed-in request, set `TOKEN` locally to a valid Sanctum token and run:
+
+```bash
+curl -H 'Accept: application/json' -H "Authorization: Bearer $TOKEN" "$base/api/profile"
+```
+
+Run the [focused suite](tests/Feature/GuestAccountAccessTest.php) with `vendor/bin/phpunit tests/Feature/GuestAccountAccessTest.php`. It checks the public health response and six guest rejections. It does not exercise payment processing or signed-in data retrieval.
+
 ## Architecture and validation
 
 - Controllers, request validation, API resources and middleware: `app/Http/`.
@@ -38,7 +76,7 @@ Inspect the actual API routes using `php artisan route:list --path=api`. Run the
 - Payment and cart workflows: `app/Services/`.
 - Database schema: `database/migrations/`.
 
-Run `php artisan test` locally. Test coverage and deployment availability have not been independently verified in this documentation revision.
+Run `php artisan test` for the full local suite.
 
 **Deployment URL recorded by the project:** [Railway](https://pro-1-production.up.railway.app).
 
@@ -174,30 +212,25 @@ php artisan schedule:work
 
 ---
 
-## 📡 نظرة على الـ API
+## 📡 أمثلة من [مسارات الواجهة](routes/api.php)
 
-الواجهة منظمة حول مجموعات مسارات مبنية على الموارد ومُقيّدة حسب الدور. أمثلة تمثيلية:
-
-| المجموعة | أمثلة على المسارات |
+| الصلاحية | المسار |
 |---|---|
-| **عام / القارئ** | `GET /books`, `GET /books/{book}`, `GET /search`, `POST /cart`, `POST /orders/checkout` |
-| **المؤلف** | `POST /author/books`, `GET /author/earnings`, `POST /author/request` |
-| **موظف المكتبة** | `POST /employee/borrowings`, `POST /employee/returns`, `PATCH /employee/payments/{id}/verify` |
-| **موظف مراجعة المحتوى** | `GET /content/submissions`, `PATCH /content/submissions/{id}/approve` |
-| **الأدمن** | `GET /admin/dashboard`, `GET /admin/users`, `GET /admin/authors`, `POST /admin/offers` |
-| **الدفع** | `POST /payments/checkout-session`, `POST /webhooks/stripe` |
-
----
+| زائر | `GET /api/books` |
+| مستخدم مسجّل | `POST /api/cart/items` و`POST /api/cart/checkout` |
+| مؤلف | `GET /api/author/earnings` |
+| موظف المكتبة | `GET /api/employee/library/reservations` |
+| موظف المحتوى | `POST /api/employee/content/books/{book}/approve` |
+| مدير | `GET /api/admin/dashboard` |
+| إشعارات Stripe | `POST /api/stripe/webhook` |
 
 ## 🧪 الاختبارات
 
+لفحص استجابة التطبيق ورفض طلبات الزوار إلى مسارات الحساب الستة، شغّل الأمر التالي.
+
 ```bash
-php artisan test
+vendor/bin/phpunit tests/Feature/GuestAccountAccessTest.php
 ```
-
-اختبارات الميزات (Feature Tests) تغطي المسارات الحرجة: المصادقة، إتمام الشراء، التحقق من الدفع، ودورة حياة الإعارة.
-
----
 
 ## 🧹 جودة الكود
 
@@ -205,8 +238,6 @@ php artisan test
 # تنسيق الكود (Laravel Pint)
 ./vendor/bin/pint
 
-# التحليل الساكن (Larastan)
-./vendor/bin/phpstan analyse
 ```
 
 ---
