@@ -13,7 +13,15 @@ class GuestAccountAccessTest extends TestCase
             'profile' => ['/api/profile'],
             'favorites' => ['/api/favorites'],
             'cart' => ['/api/cart'],
+            'order history' => ['/api/orders'],
+            'purchases' => ['/api/purchases'],
+            'borrowings' => ['/api/borrowings'],
         ];
+    }
+
+    public function test_guests_can_reach_the_health_endpoint(): void
+    {
+        $this->get('/up')->assertOk();
     }
 
     #[DataProvider('accountEndpoints')]
